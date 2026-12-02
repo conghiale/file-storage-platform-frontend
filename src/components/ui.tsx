@@ -1,6 +1,6 @@
 "use client";
 
-import { Folder, FileText, Image as ImageIcon, Sheet, Archive, File } from "lucide-react";
+import { AlertCircle, Folder, FileText, Image as ImageIcon, RefreshCw, Sheet, Archive, File } from "lucide-react";
 import type { ResourceType } from "@/lib/types";
 
 export function TypeIcon({ type, size = 20 }: { type: ResourceType | string; size?: number }) {
@@ -47,4 +47,19 @@ export function EmptyState({ title, text, action }: { title: string; text: strin
       {action}
     </div>
   );
+}
+
+export function ErrorState({ title, text, onRetry }: { title: string; text: string; onRetry: () => void }) {
+  return (
+    <div className="error-state" role="alert">
+      <div className="error-icon"><AlertCircle size={25} /></div>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <button className="button secondary" type="button" onClick={onRetry}><RefreshCw size={15} /> Try again</button>
+    </div>
+  );
+}
+
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <span className={`skeleton ${className}`} aria-hidden="true" />;
 }

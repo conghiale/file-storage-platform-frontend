@@ -1,4 +1,4 @@
-import type { Group, Resource, Share } from "./types";
+import type { Group, PublicCollection, PublicFile, Resource, Share } from "./types";
 
 export const resources: Resource[] = [
   { id: "product-roadmap", name: "Product Roadmap", type: "folder", size: "12 items", owner: "Alex Morgan", modified: "Today, 10:32", sharing: "Private", starred: true },
@@ -32,14 +32,24 @@ export const groups: Group[] = [
   { id: "operations", name: "Operations", description: "Shared processes and procedures", role: "Viewer", members: 18, accent: "#16A34A" },
 ];
 
-export const publicFiles = [
-  { slug: "quarterly-report", name: "Quarterly Report.pdf", type: "PDF", size: "8.4 MB", publisher: "Alex Morgan", date: "Nov 29, 2026", description: "A summary of quarterly performance and priorities.", download: true },
-  { slug: "launch-banner", name: "Launch Banner.png", type: "Image", size: "3.6 MB", publisher: "Design Studio", date: "Nov 22, 2026", description: "Approved launch artwork for public campaign use.", download: true },
-  { slug: "brand-guide", name: "Brand Guidelines.pdf", type: "PDF", size: "12.1 MB", publisher: "Brand Team", date: "Nov 18, 2026", description: "Core visual standards and brand usage guidance.", download: false },
-  { slug: "city-guide", name: "City Guide.docx", type: "Document", size: "2.3 MB", publisher: "Community Council", date: "Nov 12, 2026", description: "A public guide to community venues and services.", download: true },
+export const publicFiles: PublicFile[] = [
+  { slug: "quarterly-report", name: "Quarterly Performance Report.pdf", type: "PDF", size: "8.4 MB", sizeBytes: 8808038, publisher: "VaultSpace Research", publishedAt: "2026-11-29", description: "A concise review of public product milestones and priorities for the quarter.", download: true, featured: true, coverTheme: "blueprint" },
+  { slug: "launch-banner", name: "Product Launch Artwork.png", type: "Image", size: "3.6 MB", sizeBytes: 3774874, publisher: "VaultSpace Design", publishedAt: "2026-11-27", description: "Approved campaign artwork prepared for public product announcements.", download: true, featured: true, coverTheme: "campaign" },
+  { slug: "brand-guide", name: "Brand Guidelines.pdf", type: "PDF", size: "12.1 MB", sizeBytes: 12687770, publisher: "VaultSpace Design", publishedAt: "2026-11-24", description: "Logo use, typography, color and layout guidance for the VaultSpace brand.", download: false, featured: true, coverTheme: "brand" },
+  { slug: "city-guide", name: "City Guide.docx", type: "Document", size: "2.3 MB", sizeBytes: 2411725, publisher: "Community Council", publishedAt: "2026-11-22", description: "A practical guide to community venues, public services and local resources.", download: true, coverTheme: "community" },
+  { slug: "product-overview", name: "VaultSpace Product Overview.pdf", type: "PDF", size: "5.8 MB", sizeBytes: 6081740, publisher: "VaultSpace Product", publishedAt: "2026-11-20", description: "An introduction to the product pillars and the public discovery experience.", download: true, coverTheme: "product" },
+  { slug: "workshop-photo", name: "Community Workshop.jpg", type: "Image", size: "4.2 MB", sizeBytes: 4404019, publisher: "Community Council", publishedAt: "2026-11-18", description: "A selected image from a public community learning workshop.", download: false, coverTheme: "gallery" },
+  { slug: "onboarding-checklist", name: "Getting Started Checklist.docx", type: "Document", size: "640 KB", sizeBytes: 655360, publisher: "VaultSpace Support", publishedAt: "2026-11-16", description: "A step-by-step checklist for organizing a new digital workspace.", download: true, coverTheme: "checklist" },
+  { slug: "sustainability-report", name: "Community Sustainability Brief.pdf", type: "PDF", size: "3.1 MB", sizeBytes: 3250586, publisher: "Community Council", publishedAt: "2026-11-14", description: "Public findings and practical recommendations from a local sustainability project.", download: true, coverTheme: "nature" },
+  { slug: "dashboard-template", name: "Usage Dashboard Template.xlsx", type: "Spreadsheet", size: "920 KB", sizeBytes: 942080, publisher: "VaultSpace Product", publishedAt: "2026-11-12", description: "A reusable spreadsheet layout for tracking a team's own public project metrics.", download: true, coverTheme: "analytics" },
+  { slug: "icon-library", name: "Interface Icon Set.zip", type: "Archive", size: "18.6 MB", sizeBytes: 19503513, publisher: "VaultSpace Design", publishedAt: "2026-11-10", description: "A packaged set of approved interface icons and related usage notes.", download: false, coverTheme: "icons" },
+  { slug: "event-archive", name: "Public Events Collection.zip", type: "Archive", size: "26.4 MB", sizeBytes: 27682406, publisher: "Community Council", publishedAt: "2026-11-08", description: "A downloadable archive of materials from recent public learning events.", download: true, coverTheme: "archive" },
+  { slug: "research-summary", name: "File Discovery Research.docx", type: "Document", size: "1.7 MB", sizeBytes: 1782579, publisher: "VaultSpace Research", publishedAt: "2026-11-05", description: "A summary of public research on making shared resources easier to find.", download: true, coverTheme: "research" },
 ];
 
-export const publicCollections = [
-  { slug: "brand-resources", name: "Brand Resources", description: "Approved logos, guidelines and launch materials", count: 8 },
-  { slug: "community-guides", name: "Community Guides", description: "Helpful public documents curated by local teams", count: 12 },
+export const publicCollections: PublicCollection[] = [
+  { slug: "brand-resources", name: "Brand Resources", description: "Approved visual identity, campaign artwork and reusable assets.", coverTheme: "brand", fileSlugs: ["brand-guide", "launch-banner", "icon-library"] },
+  { slug: "community-guides", name: "Community Guides", description: "Public guides and practical resources curated by local teams.", coverTheme: "community", fileSlugs: ["city-guide", "workshop-photo", "sustainability-report"] },
+  { slug: "product-starter-kit", name: "Product Starter Kit", description: "A clear introduction to VaultSpace and a checklist for getting started.", coverTheme: "product", fileSlugs: ["product-overview", "onboarding-checklist", "quarterly-report"] },
+  { slug: "team-templates", name: "Team Templates", description: "Reusable planning and research material for organized team work.", coverTheme: "analytics", fileSlugs: ["dashboard-template", "research-summary", "onboarding-checklist", "quarterly-report"] },
 ];

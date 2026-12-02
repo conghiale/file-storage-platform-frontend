@@ -1,11 +1,29 @@
 "use client";
 
 import { createdShares, groups, publicCollections, publicFiles, resources, shares } from "./mock-data";
-import type { Resource } from "./types";
+import type {
+  PublicCollectionView,
+  PublicFile,
+  PublicFileSort,
+  PublicFileType,
+  Resource,
+} from "./types";
 
 let mockResources = resources.map((item) => ({ ...item }));
 const mockShares = shares.map((item) => ({ ...item }));
 let mockCreatedShares = createdShares.map((item) => ({ ...item }));
+
+function getCollectionView(slug: string): PublicCollectionView | undefined {
+  const collection = publicCollections.find((item) => item.slug === slug);
+  if (!collection) return undefined;
+
+  const files = collection.fileSlugs.flatMap((fileSlug) => {
+    const file = publicFiles.find((item) => item.slug === fileSlug);
+    return file ? [file] : [];
+  });
+
+  return { ...collection, count: files.length, files };
+}
 
 export const mockService = {
   getResources: () => mockResources.map((item) => ({ ...item })),
@@ -13,8 +31,48 @@ export const mockService = {
   getShares: () => mockShares.map((item) => ({ ...item })),
   getCreatedShares: () => mockCreatedShares.map((item) => ({ ...item })),
   getGroups: () => groups,
-  getPublicFiles: () => publicFiles,
-  getPublicCollections: () => publicCollections,
+  getPublicFiles: () => publicFiles.map((item) => ({ ...item })),
+  getPublicFile: (slug: string) => publicFiles.find((item) => item.slug === slug),
+  getFeaturedPublicFiles: () => publicFiles.filter((item) => item.featured),
+  getRecentlyPublished: (limit = 8) =>
+    [...publicFiles]
+      .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt))
+      .slice(0, limit),
+  getPublicCategoryCounts: (): Record<PublicFileType, number> => ({
+    PDF: publicFiles.filter((item) => item.type === "PDF").length,
+    Image: publicFiles.filter((item) => item.type === "Image").length,
+    Document: publicFiles.filter((item) => item.type === "Document").length,
+    Spreadsheet: publicFiles.filter((item) => item.type === "Spreadsheet").length,
+    Archive: publicFiles.filter((item) => item.type === "Archive").length,
+  }),
+  searchPublicFiles: ({
+    query = "",
+    type = "All",
+    sort = "recent",
+  }: {
+    query?: string;
+    type?: PublicFileType | "All";
+    sort?: PublicFileSort;
+  } = {}): PublicFile[] => {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const results = publicFiles.filter((file) => {
+      const matchesType = type === "All" || file.type === type;
+      const searchableText = `${file.name} ${file.description} ${file.publisher}`.toLocaleLowerCase();
+      return matchesType && searchableText.includes(normalizedQuery);
+    });
+
+    return results.sort((left, right) => {
+      if (sort === "name") return left.name.localeCompare(right.name);
+      if (sort === "size") return left.sizeBytes - right.sizeBytes;
+      return right.publishedAt.localeCompare(left.publishedAt);
+    });
+  },
+  getPublicCollections: () =>
+    publicCollections.flatMap((collection) => {
+      const view = getCollectionView(collection.slug);
+      return view ? [view] : [];
+    }),
+  getPublicCollection: (slug: string) => getCollectionView(slug),
   toggleStar: (id: string) => {
     mockResources = mockResources.map((item) =>
       item.id === id ? { ...item, starred: !item.starred } : item,

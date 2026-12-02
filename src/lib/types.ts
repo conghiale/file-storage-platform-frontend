@@ -31,3 +31,46 @@ export interface Group {
   members: number;
   accent: string;
 }
+
+export type PublicFileType = "PDF" | "Image" | "Document" | "Spreadsheet" | "Archive";
+export type PublicFileSort = "recent" | "name" | "size";
+export type PublicCoverTheme =
+  | "blueprint"
+  | "campaign"
+  | "brand"
+  | "community"
+  | "product"
+  | "gallery"
+  | "checklist"
+  | "nature"
+  | "analytics"
+  | "icons"
+  | "archive"
+  | "research";
+
+export interface PublicFile {
+  slug: string;
+  name: string;
+  type: PublicFileType;
+  size: string;
+  sizeBytes: number;
+  publisher: string;
+  publishedAt: string;
+  description: string;
+  download: boolean;
+  featured?: boolean;
+  coverTheme: PublicCoverTheme;
+}
+
+export interface PublicCollection {
+  slug: string;
+  name: string;
+  description: string;
+  coverTheme: PublicCoverTheme;
+  fileSlugs: string[];
+}
+
+export interface PublicCollectionView extends PublicCollection {
+  count: number;
+  files: PublicFile[];
+}
