@@ -26,3 +26,40 @@ describe("public mock catalog", () => {
     expect(mockService.getRecentlyPublished(2)[0].publishedAt).toBe("2026-11-29");
   });
 });
+
+describe("authenticated workspace mock data", () => {
+  it("meets the workspace and administration review data thresholds", () => {
+    expect(mockService.getResources()).toHaveLength(20);
+    expect(mockService.getShares().length).toBeGreaterThanOrEqual(6);
+    expect(mockService.getCreatedShares().length).toBeGreaterThanOrEqual(6);
+    expect(mockService.getGroups().length).toBeGreaterThanOrEqual(4);
+    expect(mockService.getActivityEvents().length).toBeGreaterThanOrEqual(10);
+    expect(mockService.getNotifications().length).toBeGreaterThanOrEqual(6);
+    expect(mockService.getAdminUsers().length).toBeGreaterThanOrEqual(8);
+    expect(mockService.getAuditEvents().length).toBeGreaterThanOrEqual(10);
+    expect(mockService.getSessions().length).toBeGreaterThanOrEqual(3);
+    expect(mockService.getLoginHistory().length).toBeGreaterThanOrEqual(3);
+    expect(mockService.getPlatformSettings().retentionDays).toBeGreaterThan(0);
+  });
+
+  it("derives dashboard totals and file-type breakdown from the active resources", () => {
+    const activeResources = mockService.getResources().filter((resource) => !resource.trashed);
+    const stats = mockService.getDashboardStats();
+    const breakdown = mockService.getFileTypeBreakdown();
+
+    expect(stats.files).toBe(activeResources.filter((resource) => resource.type !== "folder").length);
+    expect(stats.groups).toBe(mockService.getGroups().length);
+    expect(stats.trash).toBe(mockService.getResources().filter((resource) => resource.trashed).length);
+    expect(breakdown.reduce((total, item) => total + item.count, 0)).toBe(stats.files);
+    expect(mockService.getDashboardStorageSeries()).toHaveLength(6);
+  });
+
+  it("keeps group-owned resources out of My Drive and counts them in their group", () => {
+    const personalResources = mockService.getPersonalResources();
+    const designResources = mockService.getGroupResources("design");
+
+    expect(personalResources.every((resource) => !resource.groupId)).toBe(true);
+    expect(designResources.length).toBeGreaterThan(0);
+    expect(mockService.getGroup("design")?.resourceCount).toBe(designResources.length);
+  });
+});
