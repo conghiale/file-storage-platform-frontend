@@ -17,7 +17,7 @@ import {
   Sheet,
   TriangleAlert,
 } from "lucide-react";
-import type { ResourceType } from "@/lib/types";
+import type { PublicCoverTheme, ResourceType } from "@/lib/types";
 
 export function TypeIcon({ type, size = 20 }: { type: ResourceType | string; size?: number }) {
   if (type === "folder") return <Folder size={size} className="text-blue-600" fill="#DBEAFE" />;
@@ -151,7 +151,7 @@ export function Sparkline({
 
   return (
     <svg className={`sparkline ${className}`} viewBox="0 0 100 32" role="img" aria-label={label} preserveAspectRatio="none">
-      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -163,7 +163,7 @@ export function ResourcePreview({
   compact = false,
 }: {
   type: ResourceType;
-  theme?: string;
+  theme?: PublicCoverTheme;
   name: string;
   compact?: boolean;
 }) {

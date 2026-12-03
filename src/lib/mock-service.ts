@@ -219,7 +219,7 @@ export const mockService = {
   updatePlatformSettings: (updates: Partial<PlatformSettings>) => {
     mockPlatformSettings = { ...mockPlatformSettings, ...updates };
   },
-  createShare: ({ name, recipient, role, expires, type }: Omit<Share, "id" | "owner">) => {
+  createShare: ({ name, recipient, role, expires, type, coverTheme }: Omit<Share, "id" | "owner">) => {
     const share: Share = {
       id: `created-${Date.now()}`,
       name,
@@ -229,6 +229,7 @@ export const mockService = {
       expires,
       expiresAt: expires === "No expiry" ? undefined : expires,
       type,
+      coverTheme,
     };
     mockCreatedShares = [share, ...mockCreatedShares];
     mockActivityEvents = [{

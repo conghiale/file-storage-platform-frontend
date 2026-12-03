@@ -131,6 +131,7 @@ export function ResourceManager({
       role: shareRole,
       expires: shareExpiry || "No expiry",
       type: details.type,
+      coverTheme: details.coverTheme,
     });
     refreshNotifications();
     setFeedback(`Share created for ${recipient}.`);

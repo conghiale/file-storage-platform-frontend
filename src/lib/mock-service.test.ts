@@ -62,4 +62,17 @@ describe("authenticated workspace mock data", () => {
     expect(designResources.length).toBeGreaterThan(0);
     expect(mockService.getGroup("design")?.resourceCount).toBe(designResources.length);
   });
+
+  it("preserves a resource cover theme when creating a share", () => {
+    mockService.createShare({
+      name: "Review Workflow.pdf",
+      recipient: "reviewer@example.test",
+      role: "Viewer",
+      expires: "No expiry",
+      type: "pdf",
+      coverTheme: "checklist",
+    });
+
+    expect(mockService.getCreatedShares()[0].coverTheme).toBe("checklist");
+  });
 });

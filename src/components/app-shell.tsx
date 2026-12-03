@@ -10,6 +10,8 @@ import {
   Folder,
   HardDrive,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   Share2,
@@ -48,6 +50,11 @@ const adminLinks = [
   { href: "/admin/audit-logs", label: "Audit Logs", icon: Shield },
 ];
 
+const accountLinks = [
+  { href: "/app/settings/profile", label: "Settings", icon: Settings },
+  { href: "/app/settings/security", label: "Security", icon: Shield },
+];
+
 interface AppShellContextValue {
   role: MockRole;
   setRole: (role: MockRole) => void;
@@ -73,11 +80,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => mockService.getPreferences().sidebarCollapsed);
+  const [navTooltip, setNavTooltip] = useState<{ label: string; top: number; left: number } | null>(null);
   const [role, setRole] = useState<MockRole>(() => mockService.getCurrentUser().role);
   const [unreadCount, setUnreadCount] = useState(() => mockService.getUnreadNotificationCount());
   const currentUser = mockService.getCurrentUser();
   const stats = mockService.getDashboardStats();
 
+  const toggleSidebar = () => {
+    const collapsed = !sidebarCollapsed;
+    mockService.updatePreferences({ sidebarCollapsed: collapsed });
+    setSidebarCollapsed(collapsed);
+    setNavTooltip(null);
+  };
+  const showNavTooltip = (label: string, element: HTMLElement) => {
+    if (!sidebarCollapsed) return;
+    const rect = element.getBoundingClientRect();
+    setNavTooltip({ label, top: rect.top + rect.height / 2, left: rect.right + 12 });
+  };
+  const updateNavTooltip = (nav: HTMLElement) => {
+    const link = nav.querySelector<HTMLElement>(".nav-link:hover, .nav-link:focus");
+    const label = link?.querySelector(".nav-label")?.textContent;
+    if (!link || !label) {
+      setNavTooltip(null);
+      return;
+    }
+    const rect = link.getBoundingClientRect();
+    const bounds = nav.getBoundingClientRect();
+    if (rect.bottom <= bounds.top || rect.top >= bounds.bottom) {
+      setNavTooltip(null);
+      return;
+    }
+    showNavTooltip(label, link);
+  };
   const refreshNotifications = () => setUnreadCount(mockService.getUnreadNotificationCount());
   const changeRole = (nextRole: MockRole) => {
     mockService.setCurrentUserRole(nextRole);
@@ -112,24 +147,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const renderLink = ({ href, label, icon: Icon }: { href: string; label: string; icon: LucideIcon }) => {
     const active = pathname === href || (href !== "/app" && pathname.startsWith(`${href}/`));
     return (
-      <Link key={href} href={href} className={`nav-link ${active ? "active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => setDrawerOpen(false)}>
-        <Icon size={18} />
-        <span>{label}</span>
+      <Link key={href} href={href} className={`nav-link ${active ? "active" : ""}`} aria-current={active ? "page" : undefined}
+        onMouseEnter={(event) => showNavTooltip(label, event.currentTarget)}
+        onMouseLeave={(event) => {
+          if (event.currentTarget.matches(":focus")) showNavTooltip(label, event.currentTarget);
+          else setNavTooltip(null);
+        }}
+        onFocus={(event) => showNavTooltip(label, event.currentTarget)}
+        onBlur={(event) => {
+          if (event.currentTarget.matches(":hover")) showNavTooltip(label, event.currentTarget);
+          else setNavTooltip(null);
+        }}
+        onClick={() => { setDrawerOpen(false); setNavTooltip(null); }}>
+        <span className="nav-icon" aria-hidden="true"><Icon size={17} /></span>
+        <span className="nav-label">{label}</span>
       </Link>
     );
   };
 
   return (
     <AppShellContext.Provider value={{ role, setRole: changeRole, unreadCount, refreshNotifications }}>
-      <div className="app-shell">
+      <div className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         {drawerOpen && <button className="drawer-overlay" aria-label="Close navigation" onClick={() => setDrawerOpen(false)} />}
         <aside className={`sidebar ${drawerOpen ? "open" : ""}`}>
           <div className="brand-row">
             <Link href="/app" className="brand-mark" aria-label="VaultSpace Dashboard">V</Link>
             <span className="brand-name">VaultSpace</span>
+            <button className="icon-button sidebar-toggle" type="button" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} onClick={toggleSidebar}>
+              {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
             <button className="icon-button sidebar-close" aria-label="Close navigation" onClick={() => setDrawerOpen(false)}><X size={18} /></button>
           </div>
-          <nav aria-label="Workspace">
+          <nav aria-label="Workspace" onScroll={(event) => updateNavTooltip(event.currentTarget)}>
             <p className="nav-heading">Workspace</p>
             {workspaceLinks.map(renderLink)}
             <p className="nav-heading">Manage</p>
@@ -140,16 +189,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {adminLinks.map(renderLink)}
               </>
             )}
+            <p className="nav-heading">Account</p>
+            {accountLinks.map(renderLink)}
           </nav>
-          <div className="sidebar-footer">
-            <Link href="/app/settings/profile" className={`nav-link ${pathname.startsWith("/app/settings/profile") ? "active" : ""}`}><Settings size={18} /><span>Settings</span></Link>
-            <Link href="/app/settings/security" className={`nav-link ${pathname.startsWith("/app/settings/security") ? "active" : ""}`}><Shield size={18} /><span>Security</span></Link>
-            <div className="sidebar-storage">
+          <div className="sidebar-storage">
               <div><span>Storage</span><strong>{stats.storagePercent}%</strong></div>
               <div className="sidebar-storage-track" role="progressbar" aria-label="Storage used" aria-valuenow={stats.storagePercent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${stats.storagePercent}%` }} /></div>
               <small>{stats.storageUsedGb} GB of {stats.storageQuotaGb} GB</small>
-            </div>
           </div>
+          {navTooltip && <div className="nav-tooltip" aria-hidden="true" style={{ top: navTooltip.top, left: navTooltip.left }}>{navTooltip.label}</div>}
         </aside>
         <div className="workspace">
           <header className="topbar">

@@ -140,6 +140,92 @@ test("workspace stays within common tablet and mobile viewport widths", async ({
   await expect(page.getByRole("button", { name: "Switch to System Admin" })).toBeVisible();
 });
 
+test("sidebar toggles, exposes keyboard and hover labels, and keeps all navigation together", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/app");
+  await page.getByRole("button", { name: "User menu" }).click();
+  await page.getByRole("button", { name: "Switch to System Admin" }).click();
+  const nav = page.getByRole("navigation", { name: "Workspace" });
+  for (const name of ["Dashboard", "My Drive", "Admin Dashboard", "User Management", "System Settings", "Audit Logs", "Settings", "Security"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(1);
+  }
+  await expect(nav).toHaveCSS("overflow-y", "auto");
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  const drive = nav.getByRole("link", { name: "My Drive" });
+  await drive.hover();
+  await expect(page.locator(".nav-tooltip")).toHaveText("My Drive");
+  await page.mouse.move(400, 200);
+  await drive.focus();
+  await expect(page.locator(".nav-tooltip")).toHaveText("My Drive");
+  await drive.click();
+  await expect(page.getByRole("heading", { name: "My Drive" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  await nav.getByRole("link", { name: "Admin Dashboard" }).click();
+  await expect(page.getByRole("heading", { name: "Platform overview" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  await page.setViewportSize({ width: 430, height: 900 });
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(nav.locator(".nav-label", { hasText: "My Drive" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeHidden();
+  await nav.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Profile settings" })).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
+  await expect(nav.locator(".nav-label", { hasText: "My Drive" })).toBeVisible();
+});
+
+test("theme changes immediately and survives workspace navigation", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/app/settings/preferences");
+  const theme = page.getByRole("combobox", { name: /^Theme/ });
+  const shell = page.locator(".app-shell:visible");
+  const light = await shell.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await theme.selectOption("Dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const dark = await shell.evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(dark).not.toBe(light);
+  const activeContrast = await page.locator(".settings-navigation a.active").evaluate((element) => {
+    const style = getComputedStyle(element);
+    const luminance = (color: string) => {
+      const channels = color.match(/\d+/g)!.slice(0, 3).map((value) => {
+        const channel = Number(value) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const [foreground, background] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+    return (foreground + 0.05) / (background + 0.05);
+  });
+  expect(activeContrast).toBeGreaterThanOrEqual(4.5);
+  await theme.selectOption("System");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+  await expect(shell).toHaveCSS("background-color", dark);
+  await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Good morning, Alex" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+  await page.getByRole("button", { name: "User menu" }).click();
+  await page.locator("#profile-menu").getByRole("link", { name: "Preferences", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Workspace appearance" })).toBeVisible();
+  await expect(theme).toHaveValue("System");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(shell).toHaveCSS("background-color", light);
+  await theme.selectOption("Light");
+  await expect(shell).toHaveCSS("background-color", light);
+});
+
+test("user and admin storage charts render thin non-scaling lines", async ({ page }) => {
+  await page.goto("/app");
+  const userLine = page.locator(".dashboard-sparkline polyline");
+  await expect(userLine).toHaveAttribute("stroke-width", "1.5");
+  await expect(userLine).toHaveAttribute("vector-effect", "non-scaling-stroke");
+  await page.getByRole("button", { name: "User menu" }).click();
+  await page.getByRole("button", { name: "Switch to System Admin" }).click();
+  await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Admin Dashboard" }).click();
+  const adminLine = page.locator(".admin-sparkline polyline");
+  await expect(adminLine).toHaveAttribute("stroke-width", "1.5");
+  await expect(adminLine).toHaveAttribute("vector-effect", "non-scaling-stroke");
+});
+
 test("Public Files applies URL filters and paginates results", async ({ page }) => {
   await page.goto("/explore/files?q=brand&type=PDF&sort=name");
   await expect(page.getByRole("heading", { name: "Public Files" })).toBeVisible();

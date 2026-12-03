@@ -27,6 +27,7 @@ export interface Share {
   expires: string;
   expiresAt?: string;
   type: ResourceType;
+  coverTheme?: PublicCoverTheme;
 }
 
 export type GroupRole = "Owner" | "Admin" | "Editor" | "Viewer";
@@ -144,6 +145,7 @@ export interface FileTypeBreakdown {
 
 export interface UserPreferences {
   theme: "Light" | "Dark" | "System";
+  sidebarCollapsed: boolean;
   defaultView: "List" | "Grid";
   language: string;
   timezone: string;

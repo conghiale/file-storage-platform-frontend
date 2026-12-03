@@ -41,18 +41,18 @@ export const resources: Resource[] = [
 
 export const shares: Share[] = [
   { id: "share-1", name: "Project Plan.docx", owner: "Jamie Chen", role: "Editor", expires: "Dec 18, 2026", type: "document" },
-  { id: "share-2", name: "Brand Guidelines.pdf", owner: "Morgan Lee", role: "Viewer", expires: "No expiry", type: "pdf" },
+  { id: "share-2", name: "Brand Guidelines.pdf", owner: "Morgan Lee", role: "Viewer", expires: "No expiry", type: "pdf", coverTheme: "brand" },
   { id: "share-3", name: "Client Workshop", owner: "Riley Park", role: "Editor", expires: "Jan 4, 2027", type: "folder" },
   { id: "share-4", name: "Quarterly Budget.xlsx", owner: "Jamie Chen", role: "Viewer", expires: "Tomorrow", expiresAt: "2026-12-03", type: "spreadsheet" },
-  { id: "share-5", name: "Field Research.zip", owner: "Morgan Lee", role: "Viewer", expires: "Feb 12, 2027", expiresAt: "2027-02-12", type: "archive" },
+  { id: "share-5", name: "Field Research.zip", owner: "Morgan Lee", role: "Viewer", expires: "Feb 12, 2027", expiresAt: "2027-02-12", type: "archive", coverTheme: "research" },
   { id: "share-6", name: "Launch Photography", owner: "Taylor Reed", role: "Editor", expires: "No expiry", type: "folder" },
 ];
 
 export const createdShares: Share[] = [
   { id: "created-1", name: "Quarterly Report.pdf", owner: "Alex Morgan", role: "Viewer", expires: "Dec 31, 2026", type: "pdf" },
   { id: "created-2", name: "Brand Assets", owner: "Alex Morgan", role: "Editor", expires: "No expiry", type: "folder" },
-  { id: "created-3", name: "Team Handbook.docx", owner: "Alex Morgan", role: "Viewer", expires: "Dec 10, 2026", expiresAt: "2026-12-10", type: "document" },
-  { id: "created-4", name: "Monthly Metrics.xlsx", owner: "Alex Morgan", role: "Editor", expires: "Jan 15, 2027", expiresAt: "2027-01-15", type: "spreadsheet" },
+  { id: "created-3", name: "Team Handbook.docx", owner: "Alex Morgan", role: "Viewer", expires: "Dec 10, 2026", expiresAt: "2026-12-10", type: "document", coverTheme: "community" },
+  { id: "created-4", name: "Monthly Metrics.xlsx", owner: "Alex Morgan", role: "Editor", expires: "Jan 15, 2027", expiresAt: "2027-01-15", type: "spreadsheet", coverTheme: "analytics" },
   { id: "created-5", name: "Service Proposal.pdf", owner: "Alex Morgan", role: "Viewer", expires: "No expiry", type: "pdf" },
   { id: "created-6", name: "Research Library", owner: "Alex Morgan", role: "Editor", expires: "Mar 1, 2027", expiresAt: "2027-03-01", type: "folder" },
 ];
@@ -166,6 +166,7 @@ export const loginHistory: LoginRecord[] = [
 
 export const defaultPreferences: UserPreferences = {
   theme: "Light",
+  sidebarCollapsed: false,
   defaultView: "List",
   language: "English",
   timezone: "America/Vancouver",
