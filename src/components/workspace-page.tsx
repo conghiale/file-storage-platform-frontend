@@ -68,11 +68,42 @@ export function WorkspacePage({ segments, query = "" }: { segments: string[]; qu
 
 function Dashboard() {
   const user = mockService.getCurrentUser();
+  const [modal, setModal] = useState<"folder" | "upload" | null>(null);
+  const [folderName, setFolderName] = useState("");
+  const [uploadFiles, setUploadFiles] = useState<FileList | null>(null);
+  const [formError, setFormError] = useState("");
+  const [feedback, setFeedback] = useState("");
+  
   const stats = mockService.getDashboardStats();
   const resources = mockService.getRecentResources(5);
   const events = mockService.getActivityEvents().slice(0, 5);
   const storageSeries = mockService.getDashboardStorageSeries();
   const fileTypes = mockService.getFileTypeBreakdown().filter((item) => item.count > 0);
+
+  const handleCreateFolder = () => {
+    const name = folderName.trim();
+    if (!name) {
+      setFormError("Folder name is required.");
+      return;
+    }
+    mockService.addFolder(name);
+    setFeedback(`Folder "${name}" created successfully.`);
+    setModal(null);
+    setFolderName("");
+  };
+
+  const handleUpload = () => {
+    if (!uploadFiles || uploadFiles.length === 0) {
+      setFormError("Select at least one file to upload.");
+      return;
+    }
+    Array.from(uploadFiles).forEach((file) => {
+      mockService.addUploadedResource(file.name);
+    });
+    setFeedback(`${uploadFiles.length} file(s) uploaded successfully.`);
+    setModal(null);
+    setUploadFiles(null);
+  };
 
   return (
     <>
@@ -81,8 +112,8 @@ function Dashboard() {
         title={`Good morning, ${user.name.split(" ")[0]}`}
         description="A clear view of your storage, shared work and recent activity."
         actions={<>
-          <Link className="button secondary" href="/app/drive"><FolderPlus size={17} /> New folder</Link>
-          <Link className="button primary" href="/app/drive"><Upload size={17} /> Upload</Link>
+          <button className="button secondary" onClick={() => { setModal("folder"); setFormError(""); }}><FolderPlus size={17} /> New folder</button>
+          <button className="button primary" onClick={() => { setModal("upload"); setFormError(""); }}><Upload size={17} /> Upload</button>
         </>}
       />
 
@@ -140,6 +171,63 @@ function Dashboard() {
         </article>
         <ActivityPanel events={events} />
       </section>
+
+      {feedback && <div style={{ position: "fixed", bottom: "24px", right: "24px", padding: "12px 18px", borderRadius: "8px", background: "#dcfce7", color: "#166534", fontSize: "13px", zIndex: 100 }}>{feedback}</div>}
+
+      {modal === "folder" && (
+        <div className="modal-backdrop" onClick={() => setModal(null)}>
+          <div className="modal" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Create new folder</h2>
+              <button onClick={() => setModal(null)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: "20px" }}>×</button>
+            </div>
+            <div className="modal-body">
+              <div className="field">
+                <span>Folder name</span>
+                <input
+                  type="text"
+                  placeholder="e.g. Project Q3"
+                  value={folderName}
+                  onChange={(e) => { setFolderName(e.target.value); if (formError) setFormError(""); }}
+                  onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
+                />
+                {formError && <small style={{ color: "var(--danger)" }}>{formError}</small>}
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="button secondary" onClick={() => setModal(null)}>Cancel</button>
+              <button className="button primary" onClick={handleCreateFolder}>Create folder</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {modal === "upload" && (
+        <div className="modal-backdrop" onClick={() => setModal(null)}>
+          <div className="modal" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Upload files</h2>
+              <button onClick={() => setModal(null)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: "20px" }}>×</button>
+            </div>
+            <div className="modal-body">
+              <div className="field">
+                <span>Select files</span>
+                <input
+                  type="file"
+                  multiple
+                  onChange={(e) => { setUploadFiles(e.target.files); if (formError) setFormError(""); }}
+                />
+                {uploadFiles && uploadFiles.length > 0 && <small>{uploadFiles.length} file(s) selected</small>}
+                {formError && <small style={{ color: "var(--danger)" }}>{formError}</small>}
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="button secondary" onClick={() => setModal(null)}>Cancel</button>
+              <button className="button primary" onClick={handleUpload}>Upload</button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

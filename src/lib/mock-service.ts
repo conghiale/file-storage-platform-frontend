@@ -368,6 +368,20 @@ export const mockService = {
     };
     mockResources = [uploaded, ...mockResources];
   },
+  addFolder: (name: string) => {
+    const folder: Resource = {
+      id: `folder-${Date.now()}`,
+      name,
+      type: "folder",
+      size: "—",
+      owner: profile.name,
+      modified: "Just now",
+      modifiedAt: new Date().toISOString(),
+      sharing: "Private",
+      starred: false,
+    };
+    mockResources = [folder, ...mockResources];
+  },
   revokeCreatedShare: (id: string) => {
     mockCreatedShares = mockCreatedShares.filter((item) => item.id !== id);
   },

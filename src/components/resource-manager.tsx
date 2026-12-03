@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useEffect, useState } from "react";
 import {
   Grid2X2,
   List,
@@ -51,7 +51,7 @@ export function ResourceManager({
 }) {
   const { refreshNotifications } = useAppShell();
   const [, setVersion] = useState(0);
-  const [view, setView] = useState<"list" | "grid">(() => mockService.getPreferences().defaultView === "Grid" ? "grid" : "list");
+  const [view, setView] = useState<"list" | "grid">("list");
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState("modified");
   const [selected, setSelected] = useState<string[]>([]);
@@ -65,6 +65,11 @@ export function ResourceManager({
   const [formError, setFormError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [uploading, setUploading] = useState<{ id: string; name: string; progress: number }[]>([]);
+
+  useEffect(() => {
+    const preferredView = mockService.getPreferences().defaultView === "Grid" ? "grid" : "list";
+    setView(preferredView);
+  }, []);
 
   const refresh = () => setVersion((value) => value + 1);
   const all = scope === "drive" ? mockService.getPersonalResources() : mockService.getResources();
