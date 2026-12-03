@@ -169,7 +169,7 @@ export const defaultPreferences: UserPreferences = {
   sidebarCollapsed: false,
   defaultView: "List",
   language: "English",
-  timezone: "America/Vancouver",
+  timezone: "Asia/Ho_Chi_Minh",
   notificationsEnabled: true,
 };
 
