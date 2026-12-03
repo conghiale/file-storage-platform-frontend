@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #eef2f7;
+  --background: #F8FAFC;
   --surface: #ffffff;
-  --surface-elevated: #ffffff;
+  --surface-elevated: #FFFFFF;
   --foreground: #0f172a;
   --muted: #475569;
   --border-subtle: #d8dee8;
-  --border: #d8dee8;
-  --subtle-background: #f1f5f9;
+  --border: #E2E8F0;
+  --subtle-background: #F1F5F9;
   --primary: #2563eb;
   --success: #16a34a;
   --accent: #f97316;
@@ -37,14 +37,14 @@
 }
 
 :root[data-theme="dark"] {
-  --background: #0a0e27;
-  --surface: #151b2c;
-  --surface-elevated: #1e263c;
-  --foreground: #e8eef8;
-  --muted: #9aa8bd;
+  --background: #0B0F19;
+  --surface: #111827;
+  --surface-elevated: #1E293B;
+  --foreground: #F1F5F9;
+  --muted: #94A3B8;
   --border-subtle: rgba(148, 163, 184, 0.15);
-  --border: rgba(148, 163, 184, 0.28);
-  --subtle-background: #101628;
+  --border: #1E293B;
+  --subtle-background: #070A12;
   --elevation-header: 0 2px 12px rgba(0, 0, 0, .4);
   --elevation-card: 0 8px 24px rgba(0, 0, 0, .6);
   --elevation-dialog: 0 24px 60px rgba(0, 0, 0, .8);
@@ -1026,14 +1026,14 @@ a { color: inherit; text-decoration: none; }
 :root[data-theme="dark"] .resource-row:not(.resource-header):hover { background: rgba(255, 255, 255, 0.05); }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --background: #0a0e27;
-    --surface: #151b2c;
-    --surface-elevated: #1e263c;
-    --foreground: #e8eef8;
-    --muted: #9aa8bd;
+    --background: #0B0F19;
+    --surface: #111827;
+    --surface-elevated: #1E293B;
+    --foreground: #F1F5F9;
+    --muted: #94A3B8;
     --border-subtle: rgba(148, 163, 184, 0.15);
-    --border: rgba(148, 163, 184, 0.28);
-    --subtle-background: #101628;
+    --border: #1E293B;
+    --subtle-background: #070A12;
     --elevation-header: 0 2px 12px rgba(0, 0, 0, .4);
     --elevation-card: 0 8px 24px rgba(0, 0, 0, .6);
     --elevation-dialog: 0 24px 60px rgba(0, 0, 0, .8);
@@ -1159,28 +1159,28 @@ a { color: inherit; text-decoration: none; }
 .group-card-cover::before { content: ""; position: absolute; z-index: -1; width: 120px; height: 120px; top: -64px; right: 12px; background: rgba(255,255,255,.3); }
 
 :root[data-theme="dark"] .app-shell {
-  --workspace-canvas: #0a0e27;
-  --workspace-surface: #151b2c;
-  --workspace-text: #e8eef8;
-  --workspace-muted: #9aa8bd;
-  --workspace-hover: #1e263c;
-  --workspace-icon: #1e263c;
+  --workspace-canvas: #0B0F19;
+  --workspace-surface: #111827;
+  --workspace-text: #F1F5F9;
+  --workspace-muted: #94A3B8;
+  --workspace-hover: #1E293B;
+  --workspace-icon: #1E293B;
   --workspace-accent: #60a5fa;
   --workspace-icon-color: #60a5fa;
-  --workspace-storage: #0f1620;
+  --workspace-storage: #070A12;
   --workspace-shadow: 0 7px 22px rgba(0, 0, 0, .4);
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] .app-shell {
-    --workspace-canvas: #0a0e27;
-    --workspace-surface: #151b2c;
-    --workspace-text: #e8eef8;
-    --workspace-muted: #9aa8bd;
-    --workspace-hover: #1e263c;
-    --workspace-icon: #1e263c;
+    --workspace-canvas: #0B0F19;
+    --workspace-surface: #111827;
+    --workspace-text: #F1F5F9;
+    --workspace-muted: #94A3B8;
+    --workspace-hover: #1E293B;
+    --workspace-icon: #1E293B;
     --workspace-accent: #60a5fa;
     --workspace-icon-color: #60a5fa;
-    --workspace-storage: #0f1620;
+    --workspace-storage: #070A12;
     --workspace-shadow: 0 7px 22px rgba(0, 0, 0, .4);
   }
 }
